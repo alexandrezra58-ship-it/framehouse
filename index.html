@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame House – Picture Frames & Home Décor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo">Frame House</a>
+  <nav>
+    <a href="#shop">Shop</a>
+    <a href="#how">How it works</a>
+    <a href="#contact">Contact</a>
+    <span id="authArea"><a href="signin.html">Sign in</a></span>
+    <button class="btn" id="cartBtn">Cart (<span id="count">0</span>)</button>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Frames for every memory</h1>
+  <p>Browse our frames, wall art and gifts. Pick what you like, add it to your cart and we deliver to your door.</p>
+  <a href="#shop" class="btn">Start shopping</a>
+</div>
+
+<section id="shop">
+  <h2>Our products</h2>
+  <p class="sub">Choose a category, then tap “Add to cart”.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="products"></div>
+</section>
+
+<section id="how" class="steps">
+  <div class="step"><h3>1. Choose</h3><p>Browse frames and items by category.</p></div>
+  <div class="step"><h3>2. Add to cart</h3><p>Tap the button. Your cart shows the total.</p></div>
+  <div class="step"><h3>3. Sign in and pay</h3><p>Sign in with Google, then confirm your order.</p></div>
+</section>
+
+<section id="contact">
+  <h2>Contact us</h2>
+  <p class="sub">Phone: 000 000 0000 · Email: hello@framehouse.example</p>
+</section>
+<footer>© 2026 Frame House. All rights reserved.</footer>
+
+<aside id="cart" aria-label="Shopping cart">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>Your cart</h2><button class="btn light" id="closeCart">Close</button></div>
+  <ul id="cartList"></ul>
+  <div class="total">Total: GH₵ <span id="total">0</span></div>
+  <button class="btn" id="checkout">Checkout</button>
+</aside>
+<script src="script.js"></script>
+</body>
+</html>
