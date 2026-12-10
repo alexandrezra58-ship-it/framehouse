@@ -79,4 +79,5 @@ onAuthStateChanged(auth, u => {
     $("authArea").innerHTML = '<a href="signin.html">Sign in</a>';
   }
 });
-drawTabs(); drawProducts(); drawCart();
+if($("tabs")){ drawTabs(); drawProducts(); }
+drawCart();
