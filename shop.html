@@ -4,34 +4,177 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shop – Frame House</title>
-<link rel="stylesheet" href="style.css">
+<style>
+  :root { --blue:#2a56c6; --gold:#c58b2a; --ink:#1d2a4d; --bg:#eef0fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Tahoma,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--blue); border-bottom:4px solid var(--gold); padding:14px 24px;
+           display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .logo { font-family:Georgia,serif; font-size:1.8rem; font-weight:bold; color:var(--gold); text-decoration:none; }
+  nav { display:flex; flex-wrap:wrap; gap:10px; }
+  nav a { padding:10px 18px; border-radius:10px; text-decoration:none; font-weight:600;
+          background:var(--gold); color:#2b1d05; }
+  nav a.outline { background:transparent; color:#fff; border:2px solid #fff; }
+  main { max-width:1100px; margin:0 auto; padding:32px 24px 60px; }
+  h1 { font-family:Georgia,serif; color:var(--blue); font-size:2.4rem; margin:0 0 6px; }
+  .sub { color:#5a6fae; margin:0 0 22px; }
+  #cartBtn { background:transparent; border:2px solid var(--blue); color:var(--blue); font-size:1rem;
+             font-weight:600; padding:12px 22px; border-radius:10px; cursor:pointer; }
+  #cartBtn:hover { background:var(--blue); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:22px; margin-top:26px; }
+  .card { background:#fff; border-radius:14px; padding:14px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .card img { width:100%; height:190px; object-fit:cover; border-radius:10px; background:#dde2f5; }
+  .card h3 { margin:12px 0 4px; font-family:Georgia,serif; }
+  .price { color:var(--gold); font-weight:bold; font-size:1.15rem; margin:0 0 12px; }
+  .card button { border:none; border-radius:8px; padding:10px 14px; font-weight:600; cursor:pointer; margin:3px; }
+  .add { background:var(--blue); color:#fff; }
+  .bargain { background:var(--gold); color:#2b1d05; }
+  /* cart panel */
+  #cartPanel { display:none; background:#fff; border-radius:14px; padding:18px; margin-top:18px;
+               box-shadow:0 2px 8px rgba(0,0,0,.15); max-width:520px; }
+  #cartPanel.open { display:block; }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #e3e6f4; }
+  .row button { background:none; border:none; color:#b3261e; cursor:pointer; font-size:1rem; }
+  .total { font-weight:bold; font-size:1.1rem; margin-top:12px; display:flex; justify-content:space-between; }
+  .checkout { margin-top:14px; width:100%; background:var(--blue); color:#fff; border:none; padding:12px;
+              border-radius:8px; font-weight:600; cursor:pointer; }
+  /* bargain dialog */
+  dialog { border:none; border-radius:14px; padding:22px; max-width:360px; width:90%; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  dialog input { width:100%; padding:10px; font-size:1rem; margin:10px 0; border:2px solid #c9d0ee; border-radius:8px; }
+  .msg { min-height:1.4em; font-weight:600; }
+  .msg.ok { color:#1b7a3a; } .msg.no { color:#b3261e; }
+  .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+  .actions button { border:none; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; }
+  footer { background:#3b7be0; border-top:3px solid var(--gold); color:#fff; text-align:right; padding:30px 24px; }
+  :focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+</style>
 </head>
 <body>
+
 <header>
-  <a href="index.html" class="logo"><img src="logo.png" alt="" class="logoimg"><span>Frame House</span></a>
+  <a class="logo" href="index.html">Frame House</a>
   <nav>
-    <a href="index.html">Home</a><a href="shop.html" class="current">Shop</a><a href="how.html">How it works</a><a href="contact.html">Contact</a>
-    <span id="authArea"><a href="signin.html">Sign in</a></span>
-    <a href="chat.html" class="chatlink">Chat</a>
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a class="outline" href="how-it-works.html">How it works</a>
+    <a class="outline" href="chat.html">Chat</a>
+    <a class="outline" href="signin.html">Sign in</a>
   </nav>
 </header>
-<section>
-  <h1 class="ptitle">Shop</h1>
+
+<main>
+  <h1>Shop</h1>
   <p class="sub">Add a frame to your cart, or tap Bargain to make an offer.</p>
-  <button class="btn light" id="cartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
-  <div class="tabs" id="tabs" style="margin-top:20px"></div>
-  <div class="grid" id="grid"></div>
-</section>
-<aside id="cart" aria-label="Shopping cart">
-  <h2>Your cart</h2>
-  <ul id="cartItems"></ul>
-  <div class="total" id="cartTotal">Total: GH₵0</div>
-  <button class="btn" id="checkout" type="button">Place order</button>
-  <button class="btn light" id="closeCart" type="button" style="margin-top:10px">Close</button>
-  <p id="cartNote" style="margin-top:12px;color:var(--h)"></p>
-</aside>
+
+  <button id="cartBtn">Cart (<span id="cartCount">0</span>)</button>
+
+  <div id="cartPanel">
+    <div id="cartItems"></div>
+    <div class="total"><span>Total</span><span id="cartTotal">GH₵ 0</span></div>
+    <button class="checkout" id="checkoutBtn">Checkout</button>
+  </div>
+
+  <div id="products" class="grid"></div>
+</main>
+
+<dialog id="bargainDialog">
+  <h3 id="bName" style="margin:0 0 4px;font-family:Georgia,serif"></h3>
+  <div id="bPrice"></div>
+  <input id="bOffer" type="number" min="1" placeholder="Your offer (GH₵)">
+  <div id="bMsg" class="msg"></div>
+  <div class="actions">
+    <button id="bClose" style="background:#e3e6f4">Close</button>
+    <button id="bSend" style="background:#2a56c6;color:#fff">Send offer</button>
+  </div>
+</dialog>
+
 <footer>© 2026 Frame House. All rights reserved.</footer>
-<script type="module" src="script.js"></script>
-<script type="module" src="shop.js"></script>
+
+<script>
+/* ===== EDIT YOUR PRODUCTS HERE =====
+   img = path to your picture inside the "images" folder.
+   minPrice = lowest offer you will accept when someone bargains. */
+const frames = [
+  { id: 1, name: "Blue & Wood Classic Frame", price: 120, minPrice: 100, img: "images/frame1.jpg" },
+  { id: 2, name: "Canvas Photo Print",        price: 90,  minPrice: 75,  img: "images/frame2.jpg" },
+  { id: 3, name: "Tabletop Frame Set",        price: 150, minPrice: 125, img: "images/frame3.jpg" }
+];
+
+const placeholder = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="#dde2f5"/>' +
+  '<rect x="80" y="40" width="140" height="120" fill="none" stroke="#c58b2a" stroke-width="8"/>' +
+  '<text x="150" y="108" font-size="16" text-anchor="middle" fill="#5a6fae" font-family="sans-serif">No photo yet</text></svg>');
+
+let cart = [];
+const box = document.getElementById("products");
+
+frames.forEach(f => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <img src="${f.img}" alt="${f.name}">
+    <h3>${f.name}</h3>
+    <p class="price">GH₵ ${f.price}</p>
+    <button class="add">Add to Cart</button>
+    <button class="bargain">Bargain</button>`;
+  card.querySelector("img").onerror = e => { e.target.onerror = null; e.target.src = placeholder; };
+  card.querySelector(".add").onclick = () => addToCart(f.id);
+  card.querySelector(".bargain").onclick = () => openBargain(f.id);
+  box.appendChild(card);
+});
+
+/* ----- cart ----- */
+function addToCart(id, price) {
+  const f = frames.find(x => x.id === id);
+  cart.push({ ...f, paid: price ?? f.price });
+  renderCart();
+}
+function removeFromCart(i) { cart.splice(i, 1); renderCart(); }
+
+function renderCart() {
+  document.getElementById("cartCount").textContent = cart.length;
+  const list = document.getElementById("cartItems");
+  list.innerHTML = cart.length ? "" : "<p>Your cart is empty.</p>";
+  cart.forEach((item, i) => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<span>${item.name}</span><span>GH₵ ${item.paid} <button title="Remove">✕</button></span>`;
+    row.querySelector("button").onclick = () => removeFromCart(i);
+    list.appendChild(row);
+  });
+  document.getElementById("cartTotal").textContent = "GH₵ " + cart.reduce((s, x) => s + x.paid, 0);
+}
+document.getElementById("cartBtn").onclick = () => document.getElementById("cartPanel").classList.toggle("open");
+document.getElementById("checkoutBtn").onclick = () =>
+  alert(cart.length ? "Thank you! We will contact you to confirm your order." : "Your cart is empty.");
+renderCart();
+
+/* ----- bargain ----- */
+const dlg = document.getElementById("bargainDialog");
+let current = null;
+function openBargain(id) {
+  current = frames.find(x => x.id === id);
+  document.getElementById("bName").textContent = current.name;
+  document.getElementById("bPrice").textContent = "Listed price: GH₵ " + current.price;
+  document.getElementById("bOffer").value = "";
+  setMsg("", "");
+  dlg.showModal();
+}
+function setMsg(t, c) { const m = document.getElementById("bMsg"); m.textContent = t; m.className = "msg " + c; }
+
+document.getElementById("bClose").onclick = () => dlg.close();
+document.getElementById("bSend").onclick = () => {
+  const offer = Number(document.getElementById("bOffer").value);
+  if (!offer) return setMsg("Enter your offer first.", "no");
+  if (offer >= current.minPrice) {
+    addToCart(current.id, offer);
+    setMsg(`Accepted! Added to your cart at GH₵ ${offer}.`, "ok");
+    setTimeout(() => dlg.close(), 1200);
+  } else {
+    setMsg("Too low. Try a higher offer.", "no");
+  }
+};
+</script>
 </body>
 </html>
