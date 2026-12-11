@@ -8,23 +8,40 @@
 </head>
 <body>
 <div class="auth">
-  <div class="box">
-    <a href="index.html" class="logo"><img src="logo.png" alt="" class="logoimg"><span>Frame House</span></a>
+  <main class="box">
+    <a href="index.html" class="logo" aria-label="Frame House home">
+      <img src="logo.jpeg" alt="" class="logoimg">
+      <span>Frame House</span>
+    </a>
     <h1>Create your account</h1>
     <p>It takes less than a minute.</p>
 
-    <button class="btn" style="width:100%" id="googleBtn">Sign up with Google</button>
+    <button type="button" class="btn auth-primary" id="googleBtn">Sign up with Google</button>
 
     <div class="or">or sign up with your email</div>
-    <input type="text" id="name" placeholder="Full name" autocomplete="name">
-    <input type="email" id="email" placeholder="Email address" autocomplete="email">
-    <input type="tel" id="phone" placeholder="Phone number (optional)" autocomplete="tel">
-    <input type="password" id="pass" placeholder="Password (6+ characters)" autocomplete="new-password">
-    <input type="password" id="pass2" placeholder="Type the password again" autocomplete="new-password">
-    <button class="btn" style="width:100%" id="signupBtn">Create account</button>
-    <div class="msg" id="msg"></div>
-    <p style="margin:16px 0 0">Already have an account? <a href="signin.html" style="color:var(--h);font-weight:600">Sign in</a></p>
-  </div>
+
+    <form id="signupForm" novalidate>
+      <label class="sr-only" for="name">Full name</label>
+      <input type="text" id="name" name="name" placeholder="Full name" autocomplete="name" required minlength="2">
+
+      <label class="sr-only" for="email">Email address</label>
+      <input type="email" id="email" name="email" placeholder="Email address" autocomplete="email" required>
+
+      <label class="sr-only" for="phone">Phone number (optional)</label>
+      <input type="tel" id="phone" name="phone" placeholder="Phone number (optional)" autocomplete="tel">
+
+      <label class="sr-only" for="pass">Password</label>
+      <input type="password" id="pass" name="password" placeholder="Password (6+ characters)" autocomplete="new-password" required minlength="6">
+
+      <label class="sr-only" for="pass2">Confirm password</label>
+      <input type="password" id="pass2" name="passwordConfirmation" placeholder="Type the password again" autocomplete="new-password" required minlength="6">
+
+      <button type="submit" class="btn auth-primary" id="signupBtn">Create account</button>
+    </form>
+
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <p class="auth-footer">Already have an account? <a href="signin.html" class="auth-link">Sign in</a></p>
+  </main>
 </div>
 
 <script type="module">
@@ -33,50 +50,114 @@ import { GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, up
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const msg = t => document.getElementById("msg").textContent = t;
+const msg = text => {
+  const message = document.getElementById("msg");
+  message.textContent = text;
+};
 const val = id => document.getElementById(id).value.trim();
+const googleBtn = document.getElementById("googleBtn");
+const signupBtn = document.getElementById("signupBtn");
+const signupForm = document.getElementById("signupForm");
+
 const errors = {
   "auth/email-already-in-use":"This email already has an account. Tap Sign in below.",
   "auth/weak-password":"Password must be at least 6 characters.",
   "auth/invalid-email":"Enter a valid email address.",
   "auth/popup-closed-by-user":"Google sign-up was closed. Try again.",
-  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site (and turn Brave Shields off for it), then try again.",
-  "auth/unauthorized-domain":"This website address is not allowed yet. In Firebase, go to Authentication > Settings > Authorized domains and add alexandrezra58-ship-it.github.io",
-  "auth/operation-not-allowed":"This sign-up method is switched off. In Firebase, go to Authentication > Sign-in method and enable it.",
+  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site, then try again.",
+  "auth/unauthorized-domain":"This website address is not authorized in Firebase Authentication.",
+  "auth/operation-not-allowed":"This sign-up method is disabled in Firebase Authentication.",
   "auth/network-request-failed":"No internet connection. Check your network and try again.",
-  "auth/invalid-api-key":"The Firebase settings in firebase-config.js are wrong. Copy them again from Firebase."
+  "auth/invalid-api-key":"The Firebase settings in firebase-config.js are incorrect.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"The Firebase settings in firebase-config.js are incorrect."
 };
-if((auth.app.options.apiKey || "").startsWith("PASTE")) msg("Firebase is not connected yet. Put your Firebase settings into firebase-config.js.");
 
-async function saveUser(u, extra){
-  await setDoc(doc(db,"users",u.uid), {
-    name: u.displayName || extra.name || u.email.split("@")[0],
-    email: u.email, photo: u.photoURL || "", phone: extra.phone || "",
-    createdAt: serverTimestamp(), lastLogin: serverTimestamp()
+if ((auth.app.options.apiKey || "").startsWith("PASTE")) {
+  msg("Firebase is not connected yet. Add your Firebase settings to firebase-config.js.");
+}
+
+function setBusy(button, busy, busyText) {
+  if (!button.dataset.defaultText) button.dataset.defaultText = button.textContent;
+  button.disabled = busy;
+  button.textContent = busy ? busyText : button.dataset.defaultText;
+  googleBtn.disabled = busy;
+  signupBtn.disabled = busy;
+}
+
+async function saveUser(user, extra = {}) {
+  await setDoc(doc(db, "users", user.uid), {
+    name: user.displayName || extra.name || (user.email ? user.email.split("@")[0] : "User"),
+    email: user.email || "",
+    photo: user.photoURL || "",
+    phone: extra.phone || "",
+    createdAt: serverTimestamp(),
+    lastLogin: serverTimestamp()
   }, {merge:true});
 }
-async function finish(user, extra){
-  try{ await saveUser(user, extra); }catch(e){ console.warn("Could not save user record:", e.code); }
-  location.href = "index.html";
+
+async function finish(user, extra = {}) {
+  try {
+    await saveUser(user, extra);
+  } catch (error) {
+    console.warn("Could not save user record:", error.code || error.message);
+  }
+  window.location.href = "index.html";
 }
 
-document.getElementById("googleBtn").onclick = async () => {
+function showFirebaseError(error) {
+  msg(errors[error.code] || "Sign-up failed. " + (error.code || error.message || "Please try again."));
+}\n
+googleBtn.addEventListener("click", async () => {
   msg("");
-  try{ const r = await signInWithPopup(auth, new GoogleAuthProvider()); await finish(r.user, {}); }
-  catch(e){ msg(errors[e.code] || ("Sign-up failed. Error: " + (e.code || e.message))); }
-};
+  setBusy(googleBtn, true, "Opening Google...");
+  try {
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    await finish(result.user);
+  } catch (error) {
+    showFirebaseError(error);
+  } finally {
+    setBusy(googleBtn, false);
+  }
+});
 
-document.getElementById("signupBtn").onclick = async () => {
+signupForm.addEventListener("submit", async event => {
+  event.preventDefault();
   msg("");
-  const name = val("name"), email = val("email"), phone = val("phone"), pass = document.getElementById("pass").value;
-  if(name.length < 2) return msg("Please type your full name.");
-  if(pass !== document.getElementById("pass2").value) return msg("The two passwords do not match.");
-  try{
-    const r = await createUserWithEmailAndPassword(auth, email, pass);
-    try{ await updateProfile(r.user, {displayName:name}); }catch(e){}
-    await finish(r.user, {name, phone});
-  }catch(e){ msg(errors[e.code] || ("Sign-up failed. Error: " + (e.code || e.message))); }
-};
+
+  if (!signupForm.reportValidity()) return;
+
+  const name = val("name");
+  const email = val("email");
+  const phone = val("phone");
+  const password = document.getElementById("pass").value;
+  const passwordConfirmation = document.getElementById("pass2").value;
+
+  if (name.length < 2) {
+    msg("Please type your full name.");
+    document.getElementById("name").focus();
+    return;
+  }
+  if (password !== passwordConfirmation) {
+    msg("The two passwords do not match.");
+    document.getElementById("pass2").focus();
+    return;
+  }
+
+  setBusy(signupBtn, true, "Creating account...");
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    try {
+      await updateProfile(result.user, {displayName:name});
+    } catch (error) {
+      console.warn("Could not update profile:", error.code || error.message);
+    }
+    await finish(result.user, {name, phone});
+  } catch (error) {
+    showFirebaseError(error);
+  } finally {
+    setBusy(signupBtn, false);
+  }
+});
 </script>
 </body>
 </html>
