@@ -8,32 +8,24 @@
 </head>
 <body>
 <header>
-  <a href="index.html" class="logo">Frame House</a>
+  <a href="index.html" class="logo"><img src="logo.png" alt="" class="logoimg"><span>Frame House</span></a>
   <nav>
     <a href="index.html">Home</a><a href="shop.html">Shop</a><a href="how.html" class="current">How it works</a><a href="contact.html">Contact</a>
     <span id="authArea"><a href="signin.html">Sign in</a></span>
-    <button class="btn" id="cartBtn">Cart (<span id="count">0</span>)</button>
+    <a href="chat.html" class="chatlink">Chat</a>
   </nav>
 </header>
 <section>
   <h1 class="ptitle">How it works</h1>
-  <p class="sub">Ordering takes three easy steps.</p>
+  <p class="sub">Four easy steps from choosing to delivery.</p>
   <div class="steps">
-    <div class="step"><h3>1. Choose</h3><p>Go to the Shop page and browse frames and items by category.</p></div>
-    <div class="step"><h3>2. Add to cart</h3><p>Tap the button. Your cart shows the total.</p></div>
-    <div class="step"><h3>3. Sign in and pay</h3><p>Sign in with Google, then confirm your order.</p></div>
+    <div class="step"><h3>1. Pick a frame</h3><p>Browse the shop and choose the size and style you like.</p></div>
+    <div class="step"><h3>2. Bargain if you wish</h3><p>Sign in, open the Chat and send us your offer.</p></div>
+    <div class="step"><h3>3. Place your order</h3><p>Add the frame to your cart and tap Place order.</p></div>
+    <div class="step"><h3>4. We confirm</h3><p>We contact you to confirm payment and delivery.</p></div>
   </div>
-  <p style="margin-top:24px"><a href="shop.html" class="btn">Go to the shop</a></p>
 </section>
 <footer>© 2026 Frame House. All rights reserved.</footer>
-
-<aside id="cart" aria-label="Shopping cart">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h2>Your cart</h2><button class="btn light" id="closeCart">Close</button></div>
-  <ul id="cartList"></ul>
-  <div class="total">Total: GH₵ <span id="total">0</span></div>
-  <button class="btn" id="checkout">Checkout</button>
-</aside>
-<script src="https://js.paystack.co/v2/inline.js"></script>
 <script type="module" src="script.js"></script>
 </body>
 </html>

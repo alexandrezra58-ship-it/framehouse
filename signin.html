@@ -9,64 +9,61 @@
 <body>
 <div class="auth">
   <div class="box">
-    <a href="index.html" class="logo">Frame House</a>
-    <h1>Sign in</h1>
-    <p>Use Google for the quickest way in.</p>
-
-    <button class="btn" style="width:100%" id="googleBtn">Continue with Google</button>
-
-    <div class="or">or use your email</div>
-    <input type="email" id="email" placeholder="Email address" autocomplete="email">
-    <input type="password" id="pass" placeholder="Password (6+ characters)" autocomplete="current-password">
-    <button class="btn" style="width:100%;margin-bottom:10px" id="loginBtn">Sign in</button>
-    <button class="btn light" style="width:100%" id="signupBtn">Create account</button>
-    <div class="msg" id="msg"></div>
+    <a href="index.html" class="logo"><img src="c:\Users\Fred\Downloads\logo.png" alt="" class="logoimg"><span>Frame House</span></a>
+    <h1>Welcome back</h1>
+    <p>Sign in to bargain and place orders.</p>
+    <button type="button" class="btn" style="width:100%" id="googleBtn">Sign in with Google</button>
+    <div class="or">or sign in with your email</div>
+    <form id="signinForm" novalidate>
+      <input type="email" id="email" placeholder="Email address" aria-label="Email address" autocomplete="email" required>
+      <input type="password" id="pass" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+      <button type="submit" class="btn" style="width:100%" id="signinBtn">Sign in</button>
+    </form>
+    <div class="msg" id="msg" role="alert" aria-live="polite"></div>
+    <p style="margin:16px 0 0">New here? <a href="signup.html" style="color:var(--h);font-weight:600">Create an account</a></p>
   </div>
 </div>
-
 <script type="module">
 import { auth, db } from "./firebase-config.js";
-import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword }
+import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const msg = t => document.getElementById("msg").textContent = t;
+const msg = t => { document.getElementById("msg").textContent = t; };
 const errors = {
-  "auth/invalid-credential":"Wrong email or password.",
-  "auth/email-already-in-use":"This email already has an account. Tap Sign in.",
-  "auth/weak-password":"Password must be at least 6 characters.",
+  "auth/invalid-credential":"Wrong email or password. Try again.",
+  "auth/wrong-password":"Wrong email or password. Try again.",
+  "auth/user-not-found":"No account with this email. Tap Create an account below.",
   "auth/invalid-email":"Enter a valid email address.",
+  "auth/user-disabled":"This account has been disabled.",
+  "auth/too-many-requests":"Too many attempts. Please wait a few minutes and try again.",
   "auth/popup-closed-by-user":"Google sign-in was closed. Try again.",
-  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site (and turn Brave Shields off for it), then try again.",
+  "auth/cancelled-popup-request":"Google sign-in was cancelled. Try again.",
+  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site, then try again.",
   "auth/unauthorized-domain":"This website address is not allowed yet. In Firebase, go to Authentication > Settings > Authorized domains and add alexandrezra58-ship-it.github.io",
   "auth/operation-not-allowed":"This sign-in method is switched off. In Firebase, go to Authentication > Sign-in method and enable it.",
-  "auth/network-request-failed":"No internet connection. Check your network and try again.",
-  "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"The Firebase settings in firebase-config.js are wrong. Copy them again from Firebase.",
-  "auth/invalid-api-key":"The Firebase settings in firebase-config.js are wrong. Copy them again from Firebase."
+  "auth/network-request-failed":"No internet connection. Check your network and try again."
 };
 if((auth.app.options.apiKey || "").startsWith("PASTE")) msg("Firebase is not connected yet. Put your Firebase settings into firebase-config.js.");
-
-// Save or update the person's record in the database (one document per user)
-async function saveUser(u){
-  await setDoc(doc(db,"users",u.uid), {
-    name: u.displayName || u.email.split("@")[0],
-    email: u.email, photo: u.photoURL || "",
-    lastLogin: serverTimestamp()
-  }, {merge:true});
-}
-async function run(fn){
-  msg("");
-  let r;
-  try{ r = await fn(); }
-  catch(e){ msg(errors[e.code] || ("Sign-in failed. Error: " + (e.code || e.message))); return; }
-  // Signing in worked. A database problem must not stop the customer.
-  try{ await saveUser(r.user); }catch(e){ console.warn("Could not save user record:", e.code); }
+const googleBtn = document.getElementById("googleBtn"), signinBtn = document.getElementById("signinBtn");
+const busy = on => { googleBtn.disabled = on; signinBtn.disabled = on; };
+async function finish(user){
+  try{ await setDoc(doc(db,"users",user.uid), { name:user.displayName||"", email:user.email||"", photo:user.photoURL||"", lastLogin:serverTimestamp() }, {merge:true}); }catch(e){ console.warn("Could not save user record:", e.code); }
   location.href = "index.html";
 }
-const val = id => document.getElementById(id).value.trim();
-document.getElementById("googleBtn").onclick = () => run(() => signInWithPopup(auth, new GoogleAuthProvider()));
-document.getElementById("loginBtn").onclick  = () => run(() => signInWithEmailAndPassword(auth, val("email"), val("pass")));
-document.getElementById("signupBtn").onclick = () => run(() => createUserWithEmailAndPassword(auth, val("email"), val("pass")));
+googleBtn.onclick = async () => {
+  msg(""); busy(true);
+  try{ const r = await signInWithPopup(auth, new GoogleAuthProvider()); await finish(r.user); }
+  catch(e){ msg(errors[e.code] || ("Sign-in failed. Error: " + (e.code || e.message))); busy(false); }
+};
+document.getElementById("signinForm").addEventListener("submit", async ev => {
+  ev.preventDefault(); msg("");
+  const email = document.getElementById("email").value.trim(), pass = document.getElementById("pass").value;
+  if(!email) return msg("Please type your email address.");
+  if(!pass) return msg("Please type your password.");
+  busy(true);
+  try{ const r = await signInWithEmailAndPassword(auth, email, pass); await finish(r.user); }
+  catch(e){ msg(errors[e.code] || ("Sign-in failed. Error: " + (e.code || e.message))); busy(false); }
+});
 </script>
 </body>
 </html>
