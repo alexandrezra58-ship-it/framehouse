@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat – Frame House</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo">Frame House</a>
+  <nav>
+    <a href="index.html">Home</a><a href="shop.html">Shop</a><a href="how.html">How it works</a><a href="contact.html">Contact</a>
+    <span id="authArea"><a href="signin.html">Sign in</a></span>
+    <a href="chat.html" class="chatlink current">Chat</a>
+  </nav>
+</header>
+<section class="chatwrap">
+  <h1 class="ptitle">Chat with us</h1>
+  <p class="sub">Ask about a frame, price or delivery. We reply by phone or email.</p>
+  <div id="chatLogin" class="note2">Please sign in first so we know who to reply to.<br><br><a class="btn" href="signin.html">Sign in</a></div>
+  <form id="chatForm" style="display:none">
+    <label for="phone">Phone number (optional)</label>
+    <input id="phone" type="tel" placeholder="e.g. 024 000 0000">
+    <label for="msgText">Your message</label>
+    <textarea id="msgText" rows="5" maxlength="1000" placeholder="Type your message here" required></textarea>
+    <button class="btn" id="sendBtn" type="submit">Send message</button>
+    <a class="btn light" id="waBtn" target="_blank" rel="noopener">Send on WhatsApp instead</a>
+    <p id="status" role="status"></p>
+  </form>
+  <div id="history" style="display:none"><h2>Your messages</h2><div id="myMsgs"></div></div>
+</section>
+<footer>© 2026 Frame House. All rights reserved.</footer>
+<script type="module" src="script.js"></script>
+</body>
+</html>
