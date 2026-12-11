@@ -36,8 +36,15 @@ const errors = {
   "auth/email-already-in-use":"This email already has an account. Tap Sign in.",
   "auth/weak-password":"Password must be at least 6 characters.",
   "auth/invalid-email":"Enter a valid email address.",
-  "auth/popup-closed-by-user":"Google sign-in was closed. Try again."
+  "auth/popup-closed-by-user":"Google sign-in was closed. Try again.",
+  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site (and turn Brave Shields off for it), then try again.",
+  "auth/unauthorized-domain":"This website address is not allowed yet. In Firebase, go to Authentication > Settings > Authorized domains and add alexandrezra58-ship-it.github.io",
+  "auth/operation-not-allowed":"This sign-in method is switched off. In Firebase, go to Authentication > Sign-in method and enable it.",
+  "auth/network-request-failed":"No internet connection. Check your network and try again.",
+  "auth/api-key-not-valid.-please-pass-a-valid-api-key.":"The Firebase settings in firebase-config.js are wrong. Copy them again from Firebase.",
+  "auth/invalid-api-key":"The Firebase settings in firebase-config.js are wrong. Copy them again from Firebase."
 };
+if((auth.app.options.apiKey || "").startsWith("PASTE")) msg("Firebase is not connected yet. Put your Firebase settings into firebase-config.js.");
 
 // Save or update the person's record in the database (one document per user)
 async function saveUser(u){
@@ -48,8 +55,13 @@ async function saveUser(u){
   }, {merge:true});
 }
 async function run(fn){
-  try{ const r = await fn(); await saveUser(r.user); location.href="index.html"; }
-  catch(e){ msg(errors[e.code] || "Something went wrong. Check your internet and try again."); }
+  msg("");
+  let r;
+  try{ r = await fn(); }
+  catch(e){ msg(errors[e.code] || ("Sign-in failed. Error: " + (e.code || e.message))); return; }
+  // Signing in worked. A database problem must not stop the customer.
+  try{ await saveUser(r.user); }catch(e){ console.warn("Could not save user record:", e.code); }
+  location.href = "index.html";
 }
 const val = id => document.getElementById(id).value.trim();
 document.getElementById("googleBtn").onclick = () => run(() => signInWithPopup(auth, new GoogleAuthProvider()));
