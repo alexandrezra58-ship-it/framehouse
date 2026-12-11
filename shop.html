@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop – Frame House</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo"><img src="logo.png" alt="" class="logoimg"><span>Frame House</span></a>
+  <nav>
+    <a href="index.html">Home</a><a href="shop.html" class="current">Shop</a><a href="how.html">How it works</a><a href="contact.html">Contact</a>
+    <span id="authArea"><a href="signin.html">Sign in</a></span>
+    <a href="chat.html" class="chatlink">Chat</a>
+  </nav>
+</header>
+<section>
+  <h1 class="ptitle">Shop</h1>
+  <p class="sub">Add a frame to your cart, or tap Bargain to make an offer.</p>
+  <button class="btn light" id="cartBtn" type="button">Cart (<span id="cartCount">0</span>)</button>
+  <div class="tabs" id="tabs" style="margin-top:20px"></div>
+  <div class="grid" id="grid"></div>
+</section>
+<aside id="cart" aria-label="Shopping cart">
+  <h2>Your cart</h2>
+  <ul id="cartItems"></ul>
+  <div class="total" id="cartTotal">Total: GH₵0</div>
+  <button class="btn" id="checkout" type="button">Place order</button>
+  <button class="btn light" id="closeCart" type="button" style="margin-top:10px">Close</button>
+  <p id="cartNote" style="margin-top:12px;color:var(--h)"></p>
+</aside>
+<footer>© 2026 Frame House. All rights reserved.</footer>
+<script type="module" src="script.js"></script>
+<script type="module" src="shop.js"></script>
+</body>
+</html>
