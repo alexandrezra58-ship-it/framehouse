@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in – Frame House</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">Frame House</a>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a class="outline" href="how-it-works.html">How it works</a>
+    <a class="outline" href="chat.html">Chat</a>
+    <a class="outline" href="signin.html">Sign in</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Sign in</h1>
+  <p class="sub">Log in or create an account to chat and place orders.</p>
+
+  <div class="panel" id="formPanel">
+    <label for="name" id="nameLabel" hidden>Your name</label>
+    <input type="text" id="name" placeholder="e.g. Ezra" hidden>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="At least 6 characters" autocomplete="current-password">
+
+    <div class="row">
+      <button class="btn primary" id="submitBtn">Sign in</button>
+      <button class="btn ghost" id="toggleBtn">I need an account</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="resetBtn">Forgot password?</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="panel" id="userPanel" hidden>
+    <p>Signed in as <strong id="who"></strong></p>
+    <div class="row">
+      <a class="btn gold" href="chat.html" style="text-decoration:none">Go to Chat</a>
+      <a class="btn primary" href="shop.html" style="text-decoration:none">Go to Shop</a>
+      <button class="btn ghost" id="logoutBtn">Sign out</button>
+    </div>
+  </div>
+</main>
+
+<footer>© 2026 Frame House. All rights reserved.</footer>
+
+<script type="module">
+import { auth } from "./firebase.js";
+import {
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
+  onAuthStateChanged, updateProfile, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+let signUpMode = false;
+
+function say(text, ok = false) { $("msg").textContent = text; $("msg").className = "msg " + (ok ? "ok" : "no"); }
+
+function friendly(code) {
+  const map = {
+    "auth/invalid-email": "That email address is not valid.",
+    "auth/missing-password": "Please enter a password.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/email-already-in-use": "That email already has an account. Try signing in.",
+    "auth/invalid-credential": "Wrong email or password.",
+    "auth/user-not-found": "No account with that email.",
+    "auth/wrong-password": "Wrong email or password.",
+    "auth/too-many-requests": "Too many tries. Wait a bit and try again.",
+    "auth/network-request-failed": "No internet connection."
+  };
+  return map[code] || "Something went wrong (" + code + ").";
+}
+
+$("toggleBtn").onclick = () => {
+  signUpMode = !signUpMode;
+  $("name").hidden = $("nameLabel").hidden = !signUpMode;
+  $("submitBtn").textContent = signUpMode ? "Create account" : "Sign in";
+  $("toggleBtn").textContent = signUpMode ? "I already have an account" : "I need an account";
+  $("password").autocomplete = signUpMode ? "new-password" : "current-password";
+  say("");
+};
+
+$("submitBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) return say("Enter your email and password.");
+  try {
+    if (signUpMode) {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      const name = $("name").value.trim() || email.split("@")[0];
+      await updateProfile(cred.user, { displayName: name });
+      say("Account created!", true);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+      say("Signed in!", true);
+    }
+  } catch (e) { say(friendly(e.code)); }
+};
+
+$("resetBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return say("Type your email above first.");
+  try { await sendPasswordResetEmail(auth, email); say("Reset link sent. Check your email.", true); }
+  catch (e) { say(friendly(e.code)); }
+};
+
+$("logoutBtn").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, user => {
+  $("formPanel").hidden = !!user;
+  $("userPanel").hidden = !user;
+  if (user) $("who").textContent = user.displayName || user.email;
+});
+</script>
+</body>
+</html>
