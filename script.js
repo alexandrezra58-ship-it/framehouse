@@ -15,6 +15,8 @@ const products = [
 ];
 let cart = JSON.parse(localStorage.getItem("cart") || "[]");
 let category = "All";
+// Paste your Paystack PUBLIC key here (starts with pk_test_ or pk_live_). Never use the secret key (sk_).
+const PAYSTACK_PUBLIC_KEY = "PASTE_YOUR_PAYSTACK_PUBLIC_KEY";
 const $ = id => document.getElementById(id);
 
 function drawTabs(){
@@ -61,12 +63,23 @@ $("checkout").onclick = async () => {
   if(!u){ alert("Please sign in to continue."); location.href="signin.html"; return; }
   const items = cart.map(i => { const p = products.find(x => x.id===i.id); return {id:p.id, name:p.name, price:p.price, qty:i.qty}; });
   const total = items.reduce((s,i) => s + i.price*i.qty, 0);
-  try{
-    // saves the order in the database
-    await addDoc(collection(db,"orders"), {uid:u.uid, email:u.email, items, total, status:"new", createdAt:serverTimestamp()});
-    alert("Thank you! Your order has been received.");
-    cart = []; save(); $("cart").classList.remove("open");
-  }catch(e){ alert("We could not place your order. Please try again."); }
+  if(PAYSTACK_PUBLIC_KEY.startsWith("PASTE")) return alert("Payment is not set up yet. Add your Paystack public key in script.js.");
+  const popup = new PaystackPop();
+  popup.newTransaction({
+    key: PAYSTACK_PUBLIC_KEY,
+    email: u.email,
+    amount: Math.round(total * 100),   // Paystack uses pesewas (GHS 1 = 100)
+    currency: "GHS",
+    onSuccess: async (t) => {
+      try{
+        // saves the paid order in the database
+        await addDoc(collection(db,"orders"), {uid:u.uid, email:u.email, items, total, status:"paid", reference:t.reference, createdAt:serverTimestamp()});
+        alert("Payment received. Thank you! Your order is confirmed.");
+        cart = []; save(); $("cart").classList.remove("open");
+      }catch(e){ alert("Your payment went through, but we could not save the order. Please contact us with this reference: " + t.reference); }
+    },
+    onCancel: () => alert("Payment cancelled. Your cart is still saved.")
+  });
 };
 
 // Show the signed-in user in the menu
