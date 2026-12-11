@@ -46,7 +46,7 @@
   .msg.ok { color:#1b7a3a; } .msg.no { color:#b3261e; }
   .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
   .actions button { border:none; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; }
-  footer { background:#3b7be0; border-top:3px solid var(--gold); color:#fff; text-align:right; padding:30px 24px; }
+  footer { background:#06224f; border-top:3px solid var(--gold); color:#fff; text-align:right; padding:30px 24px; }
   :focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
 </style>
 </head>
@@ -85,7 +85,7 @@
   <div id="bMsg" class="msg"></div>
   <div class="actions">
     <button id="bClose" style="background:#e3e6f4">Close</button>
-    <button id="bSend" style="background:#0d38a7;color:#fff">Send offer</button>
+    <button id="bSend" style="background:#02206c;color:#fff">Send offer</button>
   </div>
 </dialog>
 
@@ -96,9 +96,9 @@
    img = path to your picture inside the "images" folder.
    minPrice = lowest offer you will accept when someone bargains. */
 const frames = [
-  { id: 1, name: "Blue & Wood Classic Frame", price: 120, minPrice: 100, img: "images/frame1.jpg" },
-  { id: 2, name: "Canvas Photo Print",        price: 90,  minPrice: 75,  img: "images/frame2.jpg" },
-  { id: 3, name: "Tabletop Frame Set",        price: 150, minPrice: 125, img: "images/frame3.jpg" }
+  { id: 1, name: "Blue & Wood Classic Frame", price: 120, minPrice: 100, img: "c:\Users\Fred\Desktop\Framehous 1\WhatsApp Image 2026-12-10 at 14.17.01.jpeg" },
+  { id: 2, name: "Canvas Photo Print",        price: 90,  minPrice: 75,  img: "c:\Users\Fred\Downloads\logo.png.jpg" },
+  { id: 3, name: "Tabletop Frame Set",        price: 150, minPrice: 125, img: "c:\Users\Fred\Desktop\Framehous 1\WhatsApp Image 2026-12-10 at 14.17.01.jpeg.jpg" }
 ];
 
 const placeholder = "data:image/svg+xml;utf8," + encodeURIComponent(
